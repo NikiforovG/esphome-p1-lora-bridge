@@ -1,0 +1,139 @@
+# Meter-powered transmitter for the DSMR 5 interface in docs/wiring.md.
+esphome:
+  name: p1-tx
+  min_version: 2026.10.0
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+packages:
+  radio: !include packages/radio.yaml
+
+logger:
+  level: INFO
+
+# Intentionally no Wi-Fi, API, OTA or battery on this meter-powered node.
+uart:
+  id: p1_uart
+  rx_pin: GPIO34
+  baud_rate: 115200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1700
+
+dsmr:
+  uart_id: p1_uart
+  max_telegram_length: 1700
+  crc_check: true
+  # Change only after inspecting the meter telegram, if gas is on another bus.
+  gas_mbus_id: 1
+
+globals:
+  - id: meter_seen
+    type: bool
+    initial_value: 'false'
+  - id: last_meter_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: snapshot_seq
+    type: uint32_t
+    initial_value: '0'
+
+sensor:
+  - platform: dsmr
+    energy_delivered_tariff1:
+      id: raw_e1
+      internal: true
+    energy_delivered_tariff2:
+      id: raw_e2
+      internal: true
+    energy_returned_tariff1:
+      id: raw_r1
+      internal: true
+    energy_returned_tariff2:
+      id: raw_r2
+      internal: true
+    power_delivered:
+      id: raw_p
+      internal: true
+      on_value:
+        then:
+          - lambda: |-
+              id(meter_seen) = true;
+              id(last_meter_ms) = millis();
+    power_returned:
+      id: raw_q
+      internal: true
+    gas_delivered:
+      id: raw_g
+      internal: true
+  - platform: template
+    id: e1
+    internal: true
+    update_interval: never
+  - platform: template
+    id: e2
+    internal: true
+    update_interval: never
+  - platform: template
+    id: r1
+    internal: true
+    update_interval: never
+  - platform: template
+    id: r2
+    internal: true
+    update_interval: never
+  - platform: template
+    id: p
+    internal: true
+    update_interval: never
+  - platform: template
+    id: q
+    internal: true
+    update_interval: never
+  - platform: template
+    id: g
+    internal: true
+    update_interval: never
+  - platform: template
+    id: h
+    internal: true
+    update_interval: never
+
+packet_transport:
+  platform: sx127x
+  # Disable independent periodic broadcasts; the interval below controls snapshots.
+  update_interval: never
+  encryption: !secret lora_key
+  rolling_code_enable: true
+  sensors: [e1, e2, r1, r2, p, q, g, h]
+
+interval:
+  - interval: 300s
+    then:
+      # Publish all snapshot values in one callback so they can be batched.
+      # Never put raw, rapidly changing DSMR sensors directly in packet_transport.
+      - lambda: |-
+          if (!id(meter_seen) ||
+              static_cast<uint32_t>(millis() - id(last_meter_ms)) > 30000U) {
+            return;
+          }
+          if (id(raw_e1).has_state() && !isnan(id(raw_e1).state))
+            id(e1).publish_state(id(raw_e1).state);
+          if (id(raw_e2).has_state() && !isnan(id(raw_e2).state))
+            id(e2).publish_state(id(raw_e2).state);
+          if (id(raw_r1).has_state() && !isnan(id(raw_r1).state))
+            id(r1).publish_state(id(raw_r1).state);
+          if (id(raw_r2).has_state() && !isnan(id(raw_r2).state))
+            id(r2).publish_state(id(raw_r2).state);
+          if (id(raw_p).has_state() && !isnan(id(raw_p).state))
+            id(p).publish_state(id(raw_p).state);
+          if (id(raw_q).has_state() && !isnan(id(raw_q).state))
+            id(q).publish_state(id(raw_q).state);
+          if (id(raw_g).has_state() && !isnan(id(raw_g).state))
+            id(g).publish_state(id(raw_g).state);
+          id(snapshot_seq) += 1;
+          id(h).publish_state(id(snapshot_seq));

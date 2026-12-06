@@ -1,0 +1,22 @@
+# Reference configuration for T3 LoRa32 V1.6.1 / SX1276 / EU868.
+# Both nodes must use identical RF settings. Attach antennas first.
+spi:
+  clk_pin: GPIO5
+  miso_pin: GPIO19
+  mosi_pin: GPIO27
+
+sx127x:
+  cs_pin: GPIO18
+  rst_pin: GPIO23
+  dio0_pin: GPIO26
+  pa_pin: BOOST
+  pa_power: 8
+  frequency: 868.3MHz
+  bandwidth: 125_0kHz
+  modulation: LORA
+  spreading_factor: 10
+  coding_rate: CR_4_5
+  preamble_size: 8
+  crc_enable: true
+  sync_value: 0x33
+  rx_start: true

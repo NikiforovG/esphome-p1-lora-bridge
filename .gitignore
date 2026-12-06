@@ -1,0 +1,6 @@
+secrets.yaml
+secrets.yml
+.esphome/
+.storage/
+.DS_Store
+*.bin
