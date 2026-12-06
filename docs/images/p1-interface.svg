@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="384" viewBox="0 0 900 384" role="img" aria-labelledby="title desc">
+  <title id="title">DSMR 5 P1 to LilyGO transmitter interface</title>
+  <desc id="desc">P1 pins 1 and 2 connect to LilyGO 5V. R1 pulls DATA on pin 5 up to 5V. R2 connects DATA to the base of Q1. The collector connects to GPIO34 and is pulled up to 3V3 by R3. The emitter, pins 3 and 6, and LilyGO GND share signal ground. Pin 4 is open.</desc>
+  <rect width="900" height="384" fill="white"/>
+  <g fill="#f2f5f7" stroke="#344657" stroke-width="2">
+    <rect x="22" y="46" width="142" height="298"/>
+    <rect x="738" y="46" width="140" height="298"/>
+  </g>
+  <g stroke="#243744" stroke-width="2.5" fill="none" stroke-linejoin="round">
+    <!-- Supply from P1, with the request line held high -->
+    <path d="M164 70 H738 M164 106 H245 V70 M305 70 V130 M305 176 V228"/>
+    <rect x="296" y="130" width="18" height="46"/>
+    <!-- Meter data, base resistor and NPN transistor -->
+    <path d="M164 228 H374 M430 228 H508"/>
+    <rect x="374" y="219" width="56" height="18"/>
+    <path d="M508 218 L563 189 V176 H738 M508 238 L563 270 V324"/>
+    <path d="M508 202 V254" stroke-width="5"/>
+    <path d="M552 264 L536 261 L542 251 Z" fill="#243744"/>
+    <!-- Collector pull-up to the separate 3.3 V rail -->
+    <path d="M738 106 H563 V122 M563 156 V176"/>
+    <rect x="554" y="122" width="18" height="34"/>
+    <!-- Both ground symbols denote the same common ground -->
+    <path d="M164 142 H208 V152 M197 152 H219 L208 164 Z M164 324 H738 M563 324 V338 M552 338 H574 L563 350 Z"/>
+    <path d="M164 187 H183 M180 183 L188 191 M188 183 L180 191"/>
+  </g>
+  <g fill="#243744">
+    <circle cx="245" cy="70" r="4.6"/><circle cx="305" cy="70" r="4.6"/>
+    <circle cx="305" cy="228" r="4.6"/><circle cx="563" cy="176" r="4.6"/>
+    <circle cx="563" cy="324" r="4.6"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#152d3c" font-size="17">
+    <g font-weight="bold" font-size="19">
+      <text x="22" y="31">P1 · RJ12</text><text x="738" y="31">LilyGO T3</text>
+    </g>
+    <g dominant-baseline="central">
+      <text x="36" y="70">1   +5 V</text><text x="36" y="106">2   Request</text>
+      <text x="36" y="142">3   Data GND</text><text x="36" y="187">4   NC</text>
+      <text x="36" y="228">5   DATA</text><text x="36" y="324">6   Power GND</text>
+      <text x="754" y="70">5V</text><text x="754" y="106">3V3</text>
+      <text x="754" y="176">GPIO34 (RX)</text><text x="754" y="324">GND</text>
+    </g>
+    <text x="324" y="150">R1</text><text x="324" y="170">10 kΩ</text>
+    <text x="402" y="187" text-anchor="middle">R2</text><text x="402" y="208" text-anchor="middle">10 kΩ</text>
+    <text x="585" y="134">R3</text><text x="585" y="154">1 kΩ</text>
+    <text x="603" y="231" font-weight="bold">Q1</text><text x="603" y="253">BC547</text>
+    <text x="657" y="166">OUT</text>
+    <g font-size="14">
+      <text x="487" y="218">B</text><text x="546" y="191">C</text><text x="572" y="273">E</text>
+      <text x="226" y="163">GND</text><text x="563" y="370" text-anchor="middle">GND</text>
+    </g>
+  </g>
+</svg>

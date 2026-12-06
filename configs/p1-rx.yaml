@@ -10,6 +10,38 @@ esp32:
 packages:
   radio: !include packages/radio.yaml
 
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  frequency: 400kHz
+
+font:
+  - file: "https://raw.githubusercontent.com/freebsd/freebsd-src/658a47d1ef6a0e8d56d346c5c16dcb2e001c3a40/contrib/terminus/ter-u16n.bdf"
+    id: oled_font
+    size: 16
+
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    contrast: 30%
+    update_interval: 5s
+    lambda: |-
+      if (id(last_uplink_sequence) > 0) {
+        const auto age_ms = esphome::millis_64() - id(last_uplink_ms);
+        it.print(0, 0, id(oled_font), id(p1_radio_fresh).state ? "P1 fresh" : "P1 stale");
+        it.printf(0, 16, id(oled_font), "Age  %lu min", static_cast<unsigned long>(age_ms / 60000));
+      } else {
+        it.print(0, 0, id(oled_font), "Waiting for P1");
+      }
+
+      if (id(lora_rssi).has_state()) {
+        it.printf(0, 32, id(oled_font), "RSSI  %.0f dBm", id(lora_rssi).state);
+        it.printf(0, 48, id(oled_font), "SNR   %+.1f dB", id(lora_snr).state);
+      } else {
+        it.print(0, 32, id(oled_font), "No radio packets");
+      }
+
 sx127x:
   on_packet:
     then:
@@ -32,7 +64,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret lora_ota_password
+    encryption:
 
 globals:
   - id: last_uplink_sequence
@@ -182,6 +214,7 @@ sensor:
 
 binary_sensor:
   - platform: template
+    id: p1_radio_fresh
     name: "P1 radio data fresh"
     device_class: connectivity
     lambda: |-
