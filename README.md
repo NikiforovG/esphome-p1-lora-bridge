@@ -80,7 +80,15 @@ Home Assistant groups the receiver’s packet measurements into five-minute inte
 
 ### Ground-floor transmitter and P1 interface
 
-*Photos of the meter-cupboard installation to follow.*
+The meter cupboard sits well inside the concrete hallway. From this spot, the transmitter reaches the receiver in the fourth-floor apartment. The [signal history](#fourth-floor-signal-history) shows the link in use.
+
+| Meter cupboard and hallway | Meter, P1 interface and transmitter |
+| --- | --- |
+| ![Open ground-floor meter cupboard beside the concrete hallway, with the entrance visible in the distance.](docs/images/ground-floor-hallway.jpg) | ![P1 cable running from the electricity meter to the interface, with four wires leading to the transmitter.](docs/images/ground-floor-meter-installation.jpg) |
+
+| Transmitter | P1 interface |
+| --- | --- |
+| ![Transmitter in its printed case with its antenna fitted and OLED dark on meter power.](docs/images/ground-floor-transmitter.jpg) | ![Close-up of the P1 interface in its printed case, showing the opening for the wiring harness.](docs/images/ground-floor-p1-interface.jpg) |
 
 ## Credits
 
